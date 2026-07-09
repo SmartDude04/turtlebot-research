@@ -65,8 +65,9 @@ class RgbdSaver(Node):
             self.get_logger().info(f"Directory {self.depth_dir_path.resolve()} does not exist. Creating it...")
             self.depth_dir_path.mkdir(parents=True, exist_ok=True)
     
+    
     def rgb_topic_callback(self, msg: Image) -> None:
-        # TODO: Save rgb image as png in rgb/ directory and save marker in rgb.txt file
+        '''Saves rgb image as png in rgb/ directory and save marker in rgb.txt file'''
 
         # Convert image to OpenCV format
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
@@ -78,8 +79,16 @@ class RgbdSaver(Node):
         cv2.imwrite(str(output_filename), cv_image)
 
     def depth_topic_callback(self, msg: Image) -> None:
-        # TODO: Save depth image as png in depth/ directory and save marker in depth.txt file
-        self.get_logger().info("Received depth image to save")
+        '''Saves depth image as png in depth/ directory and save marker in depth.txt file'''
+
+        # Convert image to OpenCV format
+        cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
+
+        # Filename is in format: "{unix.seconds}.{unix-nanoseconds}.png"
+        output_filename = self.depth_dir_path / f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}.png"
+
+        # Save image to the file
+        cv2.imwrite(str(output_filename), cv_image)
 
     def imu_topic_callback(self, msg: Imu) -> None:
         # TODO: Save accelerometer data in accelerometer.txt

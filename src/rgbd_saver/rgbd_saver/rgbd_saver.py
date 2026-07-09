@@ -64,6 +64,23 @@ class RgbdSaver(Node):
         if not self.depth_dir_path.exists():
             self.get_logger().info(f"Directory {self.depth_dir_path.resolve()} does not exist. Creating it...")
             self.depth_dir_path.mkdir(parents=True, exist_ok=True)
+
+        # If files exist, delete them to avoid appending to old data
+        accelerometer_file_dir = self.dir_path / "accelerometer.txt"
+        if accelerometer_file_dir.exists():
+            self.get_logger().info(f"File {accelerometer_file_dir.resolve()} already exists. Deleting it...")
+            accelerometer_file_dir.unlink()
+
+        odometry_file_dir = self.dir_path / "groundtruth.txt"
+        if odometry_file_dir.exists():
+            self.get_logger().info(f"File {odometry_file_dir.resolve()} already exists. Deleting it...")
+            odometry_file_dir.unlink()
+
+        for file_path in self.rgb_dir_path.glob("*.png"):
+            file_path.unlink()
+            
+        for file_path in self.depth_dir_path.glob("*.png"):
+            file_path.unlink()
     
     
     def rgb_topic_callback(self, msg: Image) -> None:

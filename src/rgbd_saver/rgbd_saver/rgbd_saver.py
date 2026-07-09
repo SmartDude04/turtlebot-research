@@ -1,4 +1,7 @@
 from pathlib import Path
+import cv2
+from cv_bridge import CvBridge
+
 import rclpy
 from rclpy.node import Node
 from rcl_interfaces.msg import ParameterDescriptor
@@ -8,6 +11,9 @@ from nav_msgs.msg import Odometry
 class RgbdSaver(Node):
     def __init__(self):
         super().__init__("rgbd_saver")
+
+        # Initialize CvBridge
+        self.bridge = CvBridge()
 
         saving_directory_string = "saving_directory"
         rgb_topic_string = "rgb_topic"
@@ -61,7 +67,15 @@ class RgbdSaver(Node):
     
     def rgb_topic_callback(self, msg: Image) -> None:
         # TODO: Save rgb image as png in rgb/ directory and save marker in rgb.txt file
-        self.get_logger().info("Received RGB image to save")
+
+        # Convert image to OpenCV format
+        cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
+
+        # Filename is in format: "{unix.seconds}.{unix-nanoseconds}.png"
+        output_filename = self.rgb_dir_path / f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}.png"
+
+        # Save image to the file
+        cv2.imwrite(str(output_filename), cv_image)
 
     def depth_topic_callback(self, msg: Image) -> None:
         # TODO: Save depth image as png in depth/ directory and save marker in depth.txt file

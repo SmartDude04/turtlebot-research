@@ -1,3 +1,4 @@
+from pathlib import Path
 import rclpy
 from rclpy.node import Node
 from rcl_interfaces.msg import ParameterDescriptor
@@ -41,8 +42,22 @@ class RgbdSaver(Node):
         self.imu_topic_subscription = self.create_subscription(Imu, self.imu_topic, self.imu_topic_callback, 10)
         self.odom_topic_subscription = self.create_subscription(Odometry, self.odom_topic, self.odom_topic_callback, 10)
 
-        self.get_logger().info(f"saving data in directory {self.saving_directory}")
+        # Check base directory and create if it doesn't exist
+        self.dir_path = Path(self.saving_directory)
+        self.get_logger().info(f"Saving data in directory {self.dir_path.resolve()}")
+        if not self.dir_path.exists():
+            self.get_logger().info(f"Directory {self.saving_directory} does not exist. Creating it...")
+            self.dir_path.mkdir(parents=True, exist_ok=True)
         
+        # Create subdirectories for rgb and depth images
+        self.rgb_dir_path = self.dir_path / "rgb"
+        self.depth_dir_path = self.dir_path / "depth"
+        if not self.rgb_dir_path.exists():
+            self.get_logger().info(f"Directory {self.rgb_dir_path.resolve()} does not exist. Creating it...")
+            self.rgb_dir_path.mkdir(parents=True, exist_ok=True)
+        if not self.depth_dir_path.exists():
+            self.get_logger().info(f"Directory {self.depth_dir_path.resolve()} does not exist. Creating it...")
+            self.depth_dir_path.mkdir(parents=True, exist_ok=True)
     
     def rgb_topic_callback(self, msg: Image) -> None:
         # TODO: Save rgb image as png in rgb/ directory and save marker in rgb.txt file

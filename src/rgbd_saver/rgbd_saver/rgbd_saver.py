@@ -50,6 +50,9 @@ class RgbdSaver(Node):
 
         # Check base directory and create if it doesn't exist
         self.dir_path = Path(self.saving_directory)
+        
+        # Put in timestamped directory
+        self.dir_path = self.dir_path / f"{self.get_clock().now().seconds_nanoseconds()[0]}.{self.get_clock().now().seconds_nanoseconds()[1]}"
         self.get_logger().info(f"Saving data in directory {self.dir_path.resolve()}")
         if not self.dir_path.exists():
             self.get_logger().info(f"Directory {self.saving_directory} does not exist. Creating it...")

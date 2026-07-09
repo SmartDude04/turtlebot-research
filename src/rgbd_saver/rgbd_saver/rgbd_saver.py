@@ -91,12 +91,20 @@ class RgbdSaver(Node):
         cv2.imwrite(str(output_filename), cv_image)
 
     def imu_topic_callback(self, msg: Imu) -> None:
-        # TODO: Save accelerometer data in accelerometer.txt
-        self.get_logger().info("Received IMU data to save")
+        '''Saves accelerometer data in accelerometer.txt'''
+        
+        # Each callback execution will append a new line in the format: timestamp ax ay az
+        accelerometer_file_dir = self.dir_path / "accelerometer.txt"
+        with open(accelerometer_file_dir, "a") as f:
+            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.linear_acceleration.x} {msg.linear_acceleration.y} {msg.linear_acceleration.z}\n")
 
     def odom_topic_callback(self, msg: Odometry) -> None:
-        # TODO: Save odometry data in groundtruth.txt
-        self.get_logger().info("Received odometry data to save")
+        '''Saves odometry data in groundtruth.txt'''
+        
+        # Each callback execution will append a new line in the format: timestamp tx ty tz qx qy qz qw
+        odometry_file_dir = self.dir_path / "groundtruth.txt"
+        with open(odometry_file_dir, "a") as f:
+            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.pose.pose.position.x} {msg.pose.pose.position.y} {msg.pose.pose.position.z} {msg.pose.pose.orientation.x} {msg.pose.pose.orientation.y} {msg.pose.pose.orientation.z} {msg.pose.pose.orientation.w}\n")
 
 
 def main(args=None):

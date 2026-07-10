@@ -84,26 +84,40 @@ class RgbdSaver(Node):
     def rgb_topic_callback(self, msg: Image) -> None:
         '''Saves rgb image as png in rgb/ directory and save marker in rgb.txt file'''
 
+        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}"
+
         # Convert image to OpenCV format
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
 
         # Filename is in format: "{unix.seconds}.{unix-nanoseconds}.png"
-        output_filename = self.rgb_dir_path / f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}.png"
+        output_filename = self.rgb_dir_path / f"{time_string}.png"
 
         # Save image to the file
         cv2.imwrite(str(output_filename), cv_image)
+
+        # Save marker in rgb.txt file
+        rgb_file_dir = self.dir_path / "rgb.txt"
+        with open(rgb_file_dir, "a") as f:
+            f.write(f"{time_string} rgb/{time_string}.png\n")
 
     def depth_topic_callback(self, msg: Image) -> None:
         '''Saves depth image as png in depth/ directory and save marker in depth.txt file'''
 
+        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}"
+
         # Convert image to OpenCV format
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
 
         # Filename is in format: "{unix.seconds}.{unix-nanoseconds}.png"
-        output_filename = self.depth_dir_path / f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}.png"
+        output_filename = self.depth_dir_path / f"{time_string}.png"
 
         # Save image to the file
         cv2.imwrite(str(output_filename), cv_image)
+
+        # Save marker in depth.txt
+        depth_file_dir = self.dir_path / "depth.txt"
+        with open(depth_file_dir, "a") as f:
+            f.write(f"{time_string} depth/{time_string}.png\n")
 
     def imu_topic_callback(self, msg: Imu) -> None:
         '''Saves accelerometer data in accelerometer.txt'''

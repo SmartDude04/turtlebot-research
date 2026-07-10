@@ -119,7 +119,7 @@ class RgbdSaver(Node):
         with open(self.rgb_file_dir, "a") as f:
             f.write(f"{time_string} rgb/{time_string}.png\n")
         
-        self.mask_objects(cv_image, time_string)
+        self.mask_objects(msg, cv_image, time_string)
 
     def depth_topic_callback(self, msg: Image) -> None:
         '''Saves depth image as png in depth/ directory and save marker in depth.txt file'''
@@ -153,11 +153,12 @@ class RgbdSaver(Node):
         with open(self.odometry_file_dir, "a") as f:
             f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d} {msg.pose.pose.position.x} {msg.pose.pose.position.y} {msg.pose.pose.position.z} {msg.pose.pose.orientation.x} {msg.pose.pose.orientation.y} {msg.pose.pose.orientation.z} {msg.pose.pose.orientation.w}\n")
 
-    def mask_objects(self, cv_image: np.ndarray, time_string: str) -> None:
+    def mask_objects(self, image: Image, cv_image: np.ndarray, time_string: str) -> None:
         '''Takes in a sensor_msgs/msg/Image and saves an image with objects in different colors'''
 
         # For now, just make an image of the same size with all zeros
-        mask_image = np.zeros_like(cv_image)
+        # This forces it to be single-channel grayscale
+        mask_image = np.zeros(shape=(image.height, image.width), dtype=np.uint8)
 
         # Save the mask image to the file
         output_filename = self.object_mask_dir_path / f"{time_string}.png"

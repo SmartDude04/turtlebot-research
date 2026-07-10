@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 import cv2
 from cv_bridge import CvBridge
 
@@ -58,26 +59,45 @@ class RgbdSaver(Node):
         # Create subdirectories for rgb and depth images
         self.rgb_dir_path = self.dir_path / "rgb"
         self.depth_dir_path = self.dir_path / "depth"
+        self.object_mask_dir_path = self.dir_path / "object_mask"
         if not self.rgb_dir_path.exists():
             self.get_logger().info(f"Directory {self.rgb_dir_path.resolve()} does not exist. Creating it...")
             self.rgb_dir_path.mkdir(parents=True, exist_ok=True)
         if not self.depth_dir_path.exists():
             self.get_logger().info(f"Directory {self.depth_dir_path.resolve()} does not exist. Creating it...")
             self.depth_dir_path.mkdir(parents=True, exist_ok=True)
-
+        if not self.object_mask_dir_path.exists():
+            self.get_logger().info(f"Directory {self.object_mask_dir_path.resolve()} does not exist. Creating it...")
+            self.object_mask_dir_path.mkdir(parents=True, exist_ok=True)
+        
         # If files exist, delete them to avoid appending to old data
-        accelerometer_file_dir = self.dir_path / "accelerometer.txt"
-        if accelerometer_file_dir.exists():
-            accelerometer_file_dir.unlink()
+        self.accelerometer_file_dir = self.dir_path / "accelerometer.txt"
+        if self.accelerometer_file_dir.exists():
+            self.accelerometer_file_dir.unlink()
 
-        odometry_file_dir = self.dir_path / "groundtruth.txt"
-        if odometry_file_dir.exists():
-            odometry_file_dir.unlink()
+        self.odometry_file_dir = self.dir_path / "groundtruth.txt"
+        if self.odometry_file_dir.exists():
+            self.odometry_file_dir.unlink()
+
+        self.rgb_file_dir = self.dir_path / "rgb.txt"
+        if self.rgb_file_dir.exists():
+            self.rgb_file_dir.unlink()
+        
+        self.depth_file_dir = self.dir_path / "depth.txt"
+        if self.depth_file_dir.exists():
+            self.depth_file_dir.unlink()
+        
+        self.object_mask_file_dir = self.dir_path / "object_mask.txt"
+        if self.object_mask_file_dir.exists():
+            self.object_mask_file_dir.unlink()
 
         for file_path in self.rgb_dir_path.glob("*.png"):
             file_path.unlink()
 
         for file_path in self.depth_dir_path.glob("*.png"):
+            file_path.unlink()
+        
+        for file_path in self.object_mask_dir_path.glob("*.png"):
             file_path.unlink()
     
     
@@ -96,9 +116,10 @@ class RgbdSaver(Node):
         cv2.imwrite(str(output_filename), cv_image)
 
         # Save marker in rgb.txt file
-        rgb_file_dir = self.dir_path / "rgb.txt"
-        with open(rgb_file_dir, "a") as f:
+        with open(self.rgb_file_dir, "a") as f:
             f.write(f"{time_string} rgb/{time_string}.png\n")
+        
+        self.mask_objects(cv_image, time_string)
 
     def depth_topic_callback(self, msg: Image) -> None:
         '''Saves depth image as png in depth/ directory and save marker in depth.txt file'''
@@ -115,26 +136,36 @@ class RgbdSaver(Node):
         cv2.imwrite(str(output_filename), cv_image)
 
         # Save marker in depth.txt
-        depth_file_dir = self.dir_path / "depth.txt"
-        with open(depth_file_dir, "a") as f:
+        with open(self.depth_file_dir, "a") as f:
             f.write(f"{time_string} depth/{time_string}.png\n")
 
     def imu_topic_callback(self, msg: Imu) -> None:
         '''Saves accelerometer data in accelerometer.txt'''
         
         # Each callback execution will append a new line in the format: timestamp ax ay az
-        accelerometer_file_dir = self.dir_path / "accelerometer.txt"
-        with open(accelerometer_file_dir, "a") as f:
+        with open(self.accelerometer_file_dir, "a") as f:
             f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.linear_acceleration.x} {msg.linear_acceleration.y} {msg.linear_acceleration.z}\n")
 
     def odom_topic_callback(self, msg: Odometry) -> None:
         '''Saves odometry data in groundtruth.txt'''
         
         # Each callback execution will append a new line in the format: timestamp tx ty tz qx qy qz qw
-        odometry_file_dir = self.dir_path / "groundtruth.txt"
-        with open(odometry_file_dir, "a") as f:
+        with open(self.odometry_file_dir, "a") as f:
             f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.pose.pose.position.x} {msg.pose.pose.position.y} {msg.pose.pose.position.z} {msg.pose.pose.orientation.x} {msg.pose.pose.orientation.y} {msg.pose.pose.orientation.z} {msg.pose.pose.orientation.w}\n")
 
+    def mask_objects(self, cv_image: np.ndarray, time_string: str) -> None:
+        '''Takes in a sensor_msgs/msg/Image and saves an image with objects in different colors'''
+
+        # For now, just make an image of the same size with all zeros
+        mask_image = np.zeros_like(cv_image)
+
+        # Save the mask image to the file
+        output_filename = self.object_mask_dir_path / f"{time_string}.png"
+        cv2.imwrite(str(output_filename), mask_image)
+
+        # Save marker in object_mask.txt
+        with open(self.object_mask_file_dir, "a") as f:
+            f.write(f"{time_string} object_mask/{time_string}.png\n")
 
 def main(args=None):
     rclpy.init(args=args)

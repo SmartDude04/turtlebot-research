@@ -104,7 +104,7 @@ class RgbdSaver(Node):
     def rgb_topic_callback(self, msg: Image) -> None:
         '''Saves rgb image as png in rgb/ directory and save marker in rgb.txt file'''
 
-        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}"
+        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d}"
 
         # Convert image to OpenCV format
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
@@ -124,7 +124,7 @@ class RgbdSaver(Node):
     def depth_topic_callback(self, msg: Image) -> None:
         '''Saves depth image as png in depth/ directory and save marker in depth.txt file'''
 
-        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec}"
+        time_string = f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d}"
 
         # Convert image to OpenCV format
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
@@ -144,14 +144,14 @@ class RgbdSaver(Node):
         
         # Each callback execution will append a new line in the format: timestamp ax ay az
         with open(self.accelerometer_file_dir, "a") as f:
-            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.linear_acceleration.x} {msg.linear_acceleration.y} {msg.linear_acceleration.z}\n")
+            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d} {msg.linear_acceleration.x} {msg.linear_acceleration.y} {msg.linear_acceleration.z}\n")
 
     def odom_topic_callback(self, msg: Odometry) -> None:
         '''Saves odometry data in groundtruth.txt'''
         
         # Each callback execution will append a new line in the format: timestamp tx ty tz qx qy qz qw
         with open(self.odometry_file_dir, "a") as f:
-            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec} {msg.pose.pose.position.x} {msg.pose.pose.position.y} {msg.pose.pose.position.z} {msg.pose.pose.orientation.x} {msg.pose.pose.orientation.y} {msg.pose.pose.orientation.z} {msg.pose.pose.orientation.w}\n")
+            f.write(f"{msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d} {msg.pose.pose.position.x} {msg.pose.pose.position.y} {msg.pose.pose.position.z} {msg.pose.pose.orientation.x} {msg.pose.pose.orientation.y} {msg.pose.pose.orientation.z} {msg.pose.pose.orientation.w}\n")
 
     def mask_objects(self, cv_image: np.ndarray, time_string: str) -> None:
         '''Takes in a sensor_msgs/msg/Image and saves an image with objects in different colors'''

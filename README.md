@@ -1,1 +1,1 @@
-This repository stores nodes used for research with the Turtlebot4.
+This repository stores nodes used for research with the TurtleBot4.

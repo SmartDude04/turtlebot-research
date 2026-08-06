@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np
 import cv2
+import depthai as dai
 from cv_bridge import CvBridge
 
 import rclpy
@@ -15,6 +16,11 @@ class RgbdSaver(Node):
 
         # Initialize CvBridge
         self.bridge = CvBridge()
+
+        # Manually set camera focus
+        pipeline = dai.Pipeline()
+        rgbCam = pipeline.create(dai.node.ColorCamera)
+        rgbCam.initialControl.setManualFocus(100) # 0..255
 
         saving_directory_string = "saving_directory"
         rgb_topic_string = "rgb_topic"
